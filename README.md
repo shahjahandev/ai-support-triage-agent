@@ -5,10 +5,10 @@ support engineer does in the first minute: **what kind of issue is this,
 how urgent is it, and what should we say first?**
 
 For each ticket it returns:
-- **Category** — api_failure, auth, billing, data, how_to, or general
-- **Urgency** — P1 (drop everything) to P3 (normal queue)
-- **Confidence** — how sure the classifier is
-- **First response** — a sensible opening reply for that category
+- **Category** - api_failure, auth, billing, data, how_to, or general
+- **Urgency** - P1 (drop everything) to P3 (normal queue)
+- **Confidence** - how sure the classifier is
+- **First response** - a sensible opening reply for that category
 
 ## Why I built it
 In customer support work at Motive, I coordinated directly with fleet
@@ -33,4 +33,4 @@ first response drafted automatically.
 - Human approval before any reply is sent
 
 ---
-Shah Jahan — Data Analyst | AI Support & Production Reliability | Python, SQL, LLM Agents
+Shah Jahan - Data Analyst | AI Support & Production Reliability | Python, SQL, LLM Agents
