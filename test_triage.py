@@ -1,0 +1,67 @@
+"""Tests for triage.py.
+
+Run with: python3 -m pytest test_triage.py -v
+"""
+
+from triage import score_ticket, summarize, triage
+
+
+def test_production_outage_is_p1_api_failure():
+    result = triage("Production API returning 500 timeout errors, all users blocked")
+    assert result.category == "api_failure"
+    assert result.urgency == "P1"
+    assert result.confidence > 0.5
+
+
+def test_billing_ticket_is_not_urgent_by_default():
+    result = triage("Invoice charge looks wrong, can I get a refund review?")
+    assert result.category == "billing"
+    assert result.urgency == "P3"
+
+
+def test_auth_problems_get_p2():
+    result = triage("SSO login fails with 401 unauthorized for new users")
+    assert result.category == "auth"
+    assert result.urgency == "P2"
+
+
+def test_how_to_question():
+    result = triage("How do I configure the dashboard export?")
+    # Both how_to and data keywords show up here. I only care that it
+    # lands in one of those two and stays in the normal queue.
+    assert result.category in ("how_to", "data")
+    assert result.urgency == "P3"
+
+
+def test_unknown_ticket_falls_back_to_general():
+    result = triage("Hello, just checking in about our account")
+    assert result.category == "general"
+    assert result.confidence == 0.0
+    assert result.first_response
+
+
+def test_urgent_words_beat_category_default():
+    result = triage("Billing page is down and the team is blocked")
+    assert result.urgency == "P1"
+
+
+def test_scores_count_repeated_keywords():
+    scores = score_ticket("api api api timeout")
+    assert scores["api_failure"] == 4
+    assert scores["billing"] == 0
+
+
+def test_summarize_counts_batch():
+    results = [
+        triage("Production API down, all users blocked"),
+        triage("Invoice charge looks wrong, refund please"),
+        triage("Another billing invoice question"),
+    ]
+    summary = summarize(results)
+    assert summary["total"] == 3
+    assert summary["by_urgency"]["P1"] == 1
+    assert summary["by_category"]["billing"] == 2
+
+
+def test_summarize_empty_batch():
+    assert summarize([]) == {"total": 0, "by_category": {}, "by_urgency": {}}
