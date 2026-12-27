@@ -65,3 +65,15 @@ def test_summarize_counts_batch():
 
 def test_summarize_empty_batch():
     assert summarize([]) == {"total": 0, "by_category": {}, "by_urgency": {}}
+
+
+def test_matched_keywords_explain_the_category():
+    result = triage("Production API returning 500 timeout errors")
+    assert "api" in result.matched_keywords
+    assert "timeout" in result.matched_keywords
+
+
+def test_empty_ticket_is_general_not_a_crash():
+    result = triage("   ")
+    assert result.category == "general"
+    assert result.matched_keywords == []
