@@ -44,6 +44,7 @@ class TriageResult:
     urgency: str
     confidence: float
     first_response: str
+    matched_keywords: list = None
 
 
 def score_ticket(text):
@@ -54,6 +55,12 @@ def score_ticket(text):
 
 
 def triage(text):
+    text = (text or "").strip()
+    if not text:
+        return TriageResult(
+            ticket=text, category="general", urgency="P3", confidence=0.0,
+            first_response=FIRST_RESPONSES["general"], matched_keywords=[],
+        )
     scores = score_ticket(text)
     best_category = max(scores, key=scores.get)
     best_score = scores[best_category]
@@ -72,16 +79,43 @@ def triage(text):
     else:
         urgency = "P3"
 
+    matched = []
+    if category != "general":
+        lowered = text.lower()
+        matched = [word for word in CATEGORIES[category] if word in lowered]
+
     return TriageResult(
         ticket=text,
         category=category,
         urgency=urgency,
         confidence=confidence,
         first_response=FIRST_RESPONSES[category],
+        matched_keywords=matched,
     )
 
 
+def summarize(results):
+    """Count a batch of triaged tickets by category and urgency.
+
+    Handy for a morning queue check: how many P1s came in overnight,
+    and are most tickets billing or auth today?
+    """
+    by_category, by_urgency = {}, {}
+    for result in results:
+        by_category[result.category] = by_category.get(result.category, 0) + 1
+        by_urgency[result.urgency] = by_urgency.get(result.urgency, 0) + 1
+    return {"total": len(results), "by_category": by_category,
+            "by_urgency": by_urgency}
+
+
 if __name__ == "__main__":
+    import sys
+
+    # Pass your own ticket: python3 triage.py "API is down for all users"
+    if len(sys.argv) > 1:
+        print(json.dumps(asdict(triage(" ".join(sys.argv[1:]))), indent=2))
+        raise SystemExit
+
     sample_tickets = [
         "Production API returning 500 timeout errors, all users blocked, urgent!",
         "How do I configure SSO login for my team?",
