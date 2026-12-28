@@ -77,3 +77,19 @@ def test_empty_ticket_is_general_not_a_crash():
     result = triage("   ")
     assert result.category == "general"
     assert result.matched_keywords == []
+
+
+def test_not_urgent_does_not_page_anyone():
+    result = triage("Not urgent, but my invoice charge looks wrong")
+    assert result.category == "billing"
+    assert result.urgency == "P3"
+
+
+def test_calm_words_do_not_hide_a_real_outage():
+    result = triage("Not urgent for me, but production is down for all users")
+    assert result.urgency == "P1"
+
+
+def test_no_rush_login_question_stays_p2():
+    result = triage("No rush, how do I reset my login password?")
+    assert result.urgency == "P2"
