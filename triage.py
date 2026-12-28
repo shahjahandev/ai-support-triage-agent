@@ -27,6 +27,13 @@ CATEGORIES = {
 URGENT_WORDS = ["down", "outage", "production", "urgent", "asap",
                 "all users", "blocked"]
 
+# Phrases that cancel an urgent word out. "Not urgent, invoice looks
+# wrong" should not page anyone just because it contains "urgent".
+CALM_PHRASES = ["not urgent", "isn't urgent", "is not urgent", "no rush",
+                "not a rush", "low priority", "not blocked",
+                "nobody is blocked", "no one is blocked",
+                "whenever you get a chance"]
+
 FIRST_RESPONSES = {
     "api_failure": "Checking API logs and status; will confirm error rate and ETA.",
     "auth": "Verifying account access and token validity; will reset if needed.",
@@ -54,6 +61,18 @@ def score_ticket(text):
             for name, words in CATEGORIES.items()}
 
 
+def _looks_urgent(text):
+    """True if an urgent word survives after removing calm phrases.
+
+    "Not urgent" on its own is calm, but "not urgent, production is
+    down" still pages: the calm phrase is stripped, "down" remains.
+    """
+    lowered = text.lower()
+    for phrase in CALM_PHRASES:
+        lowered = lowered.replace(phrase, " ")
+    return any(word in lowered for word in URGENT_WORDS)
+
+
 def triage(text):
     text = (text or "").strip()
     if not text:
@@ -72,7 +91,7 @@ def triage(text):
         confidence = round(best_score / sum(scores.values()), 2)
 
     # Urgency: explicit panic words first, then category-based defaults.
-    if any(word in text.lower() for word in URGENT_WORDS):
+    if _looks_urgent(text):
         urgency = "P1"
     elif category in ("api_failure", "auth"):
         urgency = "P2"
