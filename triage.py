@@ -11,6 +11,7 @@ tool use for log lookups and status checks.
 """
 
 import json
+import re
 from dataclasses import dataclass, asdict
 
 
@@ -54,10 +55,17 @@ class TriageResult:
     matched_keywords: list = None
 
 
+def _count_word(text, word):
+    """Count whole-word hits, so "download" is not "down" and
+    "capital" is not "api". A trailing s still counts, so "APIs"
+    and "rate limits" match their keywords."""
+    pattern = r"\b" + re.escape(word) + r"s?\b"
+    return len(re.findall(pattern, text.lower()))
+
+
 def score_ticket(text):
     """Count keyword hits per category. Crude, but surprisingly effective."""
-    lowered = text.lower()
-    return {name: sum(lowered.count(word) for word in words)
+    return {name: sum(_count_word(text, word) for word in words)
             for name, words in CATEGORIES.items()}
 
 
@@ -70,7 +78,7 @@ def _looks_urgent(text):
     lowered = text.lower()
     for phrase in CALM_PHRASES:
         lowered = lowered.replace(phrase, " ")
-    return any(word in lowered for word in URGENT_WORDS)
+    return any(_count_word(lowered, word) for word in URGENT_WORDS)
 
 
 def triage(text):
@@ -100,8 +108,8 @@ def triage(text):
 
     matched = []
     if category != "general":
-        lowered = text.lower()
-        matched = [word for word in CATEGORIES[category] if word in lowered]
+        matched = [word for word in CATEGORIES[category]
+                   if _count_word(text, word)]
 
     return TriageResult(
         ticket=text,
