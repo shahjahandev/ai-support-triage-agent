@@ -93,3 +93,20 @@ def test_calm_words_do_not_hide_a_real_outage():
 def test_no_rush_login_question_stays_p2():
     result = triage("No rush, how do I reset my login password?")
     assert result.urgency == "P2"
+
+
+def test_download_does_not_count_as_down():
+    # "down" inside "download" used to page the oncall queue.
+    result = triage("How do I download my invoice?")
+    assert result.urgency == "P3"
+
+
+def test_capital_does_not_count_as_api():
+    result = triage("Question about capital expenses on our account")
+    assert result.category == "general"
+
+
+def test_plural_keywords_still_match():
+    result = triage("APIs keep hitting rate limits")
+    assert result.category == "api_failure"
+    assert "api" in result.matched_keywords
