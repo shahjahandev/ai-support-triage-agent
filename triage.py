@@ -18,8 +18,10 @@ from dataclasses import dataclass, asdict
 # Keywords I kept seeing in real tickets, grouped by issue type.
 CATEGORIES = {
     "api_failure": ["api", "500", "timeout", "endpoint", "rate limit"],
-    "auth": ["login", "password", "token", "401", "unauthorized", "sso"],
-    "billing": ["invoice", "charge", "refund", "payment", "billing"],
+    "auth": ["login", "password", "token", "401", "unauthorized", "sso",
+             "locked out", "can't log in", "cannot log in"],
+    "billing": ["invoice", "charge", "refund", "payment", "billing",
+                "charged twice", "double charged", "double charge"],
     "data": ["missing data", "export", "report", "dashboard", "sync"],
     "how_to": ["how do i", "how to", "setup", "configure", "tutorial"],
 }
