@@ -110,3 +110,15 @@ def test_plural_keywords_still_match():
     result = triage("APIs keep hitting rate limits")
     assert result.category == "api_failure"
     assert "api" in result.matched_keywords
+
+
+def test_locked_out_counts_as_auth():
+    result = triage("I am locked out and can't log in since this morning")
+    assert result.category == "auth"
+    assert result.urgency == "P2"
+
+
+def test_charged_twice_counts_as_billing():
+    result = triage("Looks like we were charged twice for the same plan")
+    assert result.category == "billing"
+    assert "charged twice" in result.matched_keywords
