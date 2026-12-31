@@ -19,7 +19,8 @@ from dataclasses import dataclass, asdict
 CATEGORIES = {
     "api_failure": ["api", "500", "timeout", "endpoint", "rate limit"],
     "auth": ["login", "password", "token", "401", "unauthorized", "sso",
-             "locked out", "can't log in", "cannot log in"],
+             "locked out", "can't log in", "cannot log in",
+             "two-factor", "2fa", "verification code", "authenticator"],
     "billing": ["invoice", "charge", "refund", "payment", "billing",
                 "charged twice", "double charged", "double charge"],
     "data": ["missing data", "export", "report", "dashboard", "sync"],
