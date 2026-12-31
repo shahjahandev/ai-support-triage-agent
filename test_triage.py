@@ -122,3 +122,14 @@ def test_charged_twice_counts_as_billing():
     result = triage("Looks like we were charged twice for the same plan")
     assert result.category == "billing"
     assert "charged twice" in result.matched_keywords
+
+
+def test_two_factor_trouble_counts_as_auth():
+    result = triage("My two-factor verification code never arrives")
+    assert result.category == "auth"
+    assert "verification code" in result.matched_keywords
+
+
+def test_authenticator_app_counts_as_auth():
+    result = triage("New phone, authenticator app is not set up yet")
+    assert result.category == "auth"
