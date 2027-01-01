@@ -17,7 +17,8 @@ from dataclasses import dataclass, asdict
 
 # Keywords I kept seeing in real tickets, grouped by issue type.
 CATEGORIES = {
-    "api_failure": ["api", "500", "timeout", "endpoint", "rate limit"],
+    "api_failure": ["api", "500", "timeout", "endpoint", "rate limit",
+                    "crash", "crashing", "blank screen", "not loading"],
     "auth": ["login", "password", "token", "401", "unauthorized", "sso",
              "locked out", "can't log in", "cannot log in",
              "two-factor", "2fa", "verification code", "authenticator"],
