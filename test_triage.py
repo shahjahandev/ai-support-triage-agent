@@ -133,3 +133,15 @@ def test_two_factor_trouble_counts_as_auth():
 def test_authenticator_app_counts_as_auth():
     result = triage("New phone, authenticator app is not set up yet")
     assert result.category == "auth"
+
+
+def test_crashing_app_counts_as_api_failure():
+    result = triage("The app keeps crashing since the update")
+    assert result.category == "api_failure"
+    assert "crashing" in result.matched_keywords
+
+
+def test_blank_screen_counts_as_api_failure():
+    result = triage("Blank screen after signing in, page is not loading")
+    assert result.category == "api_failure"
+    assert result.urgency == "P2"
