@@ -26,6 +26,12 @@ CATEGORIES = {
                 "charged twice", "double charged", "double charge"],
     "data": ["missing data", "export", "report", "dashboard", "sync"],
     "how_to": ["how do i", "how to", "setup", "configure", "tutorial"],
+    # Security reports should never sit in a general queue. Even a
+    # false alarm needs a human to look at it the same day.
+    "security": ["hacked", "compromised", "data breach", "breach",
+                 "phishing", "malware", "ransomware",
+                 "suspicious login", "suspicious activity",
+                 "someone else logged in", "unknown device"],
 }
 
 # Words that usually mean "drop everything".
@@ -45,6 +51,7 @@ FIRST_RESPONSES = {
     "billing": "Pulling your invoice and payment history to review the charge.",
     "data": "Tracing the data pipeline for your account to find the gap.",
     "how_to": "Sending a step-by-step guide and offering a quick call.",
+    "security": "Treating this as a security report: locking the account down and checking recent activity now.",
     "general": "Thanks for reaching out - investigating and will update shortly.",
 }
 
@@ -95,6 +102,10 @@ def triage(text):
     scores = score_ticket(text)
     best_category = max(scores, key=scores.get)
     best_score = scores[best_category]
+    # Security wins ties. "Phishing email about your invoice" is a
+    # security report that mentions billing, not the other way round.
+    if scores["security"] and scores["security"] == best_score:
+        best_category = "security"
 
     if best_score == 0:
         category, confidence = "general", 0.0
@@ -103,7 +114,7 @@ def triage(text):
         confidence = round(best_score / sum(scores.values()), 2)
 
     # Urgency: explicit panic words first, then category-based defaults.
-    if _looks_urgent(text):
+    if _looks_urgent(text) or category == "security":
         urgency = "P1"
     elif category in ("api_failure", "auth"):
         urgency = "P2"
