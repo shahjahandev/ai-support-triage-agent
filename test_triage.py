@@ -145,3 +145,21 @@ def test_blank_screen_counts_as_api_failure():
     result = triage("Blank screen after signing in, page is not loading")
     assert result.category == "api_failure"
     assert result.urgency == "P2"
+
+
+def test_hacked_account_counts_as_security():
+    result = triage("I think my account was hacked, someone else logged in")
+    assert result.category == "security"
+    assert result.urgency == "P1"
+
+
+def test_suspicious_login_counts_as_security():
+    result = triage("Got a suspicious login alert from an unknown device")
+    assert result.category == "security"
+    assert "suspicious login" in result.matched_keywords
+
+
+def test_phishing_report_counts_as_security():
+    result = triage("A phishing email is pretending to be your billing team")
+    assert result.category == "security"
+    assert result.urgency == "P1"
